@@ -142,8 +142,8 @@ details.grp > summary .gsum.on { color: var(--accent); font-weight: 700; }
 details.grp > .rows { padding-top: 0; }
 
 /* 給与明細 */
-.slipwrap { padding: 2px 18px 8px; display: grid; gap: 6px; }
-.sliphead, .slip { display: grid; grid-template-columns: 74px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.slipwrap { padding: 2px 18px 8px; display: grid; gap: 6px; container-type: inline-size; }
+.sliphead, .slip { display: grid; grid-template-columns: 70px repeat(8, minmax(0, 1fr)); gap: 5px; align-items: center; }
 .sliphead span { font-size: 11.5px; color: var(--muted); text-align: right; line-height: 1.3; }
 .sliphead span:first-child { text-align: left; }
 .slip .sm { font-weight: 700; font-size: 14px; display: flex; flex-direction: column; line-height: 1.25; }
@@ -151,7 +151,8 @@ details.grp > .rows { padding-top: 0; }
 .slip .tag { font-size: 11px; color: var(--warn); font-weight: 700; }
 .slip .sf { display: grid; gap: 2px; min-width: 0; }
 .slip .sf .cap2 { display: none; font-size: 11.5px; color: var(--muted); }
-.slip input.yen { padding: 6px 8px; }
+.slip input.yen { padding: 6px 5px; font-size: 14.5px; }
+.slip .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-size: 11.5px; font-weight: 400; text-decoration: underline; cursor: pointer; align-self: flex-start; }
 .slip.projected input.yen::placeholder { color: var(--warn); opacity: 1; }
 .slip .bx { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; font-size: 13.5px; }
 .slipsub { padding: 6px 18px 0; font-weight: 700; font-size: 14px; }
@@ -166,13 +167,17 @@ details.grp > .rows { padding-top: 0; }
 .assetres b { font-family: var(--font-num); color: var(--accent); }
 .slipsum { margin: 4px 18px 12px; padding: 10px 12px; border-radius: 8px; background: var(--field); border: 1px solid var(--line2); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .slipsum b { font-family: var(--font-num); }
-@media (max-width: 600px) {
+@container (max-width: 760px) {
   .sliphead { display: none; }
-  .slip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 8px; border-bottom: 1px dashed var(--line2); }
-  .slip .sm { grid-column: 1 / -1; flex-direction: row; gap: 10px; align-items: center; }
+  .slip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 8px; border-bottom: 1px dashed var(--line2); }
+  .slip .sm { grid-column: 1 / -1; flex-direction: row; gap: 12px; align-items: center; }
   .slip .sm select.sel { width: auto; }
+  .slip .linkbtn { align-self: center; font-size: 13px; }
   .slip .sf .cap2 { display: block; }
   .slip .bx { grid-column: 1 / -1; }
+}
+@container (max-width: 430px) {
+  .slip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 安全ライン・還付 */
@@ -985,11 +990,12 @@ const HELP = {
   'self.multiSalary': ['2か所以上から給与をもらっていると、原則として確定申告が必要です（ワンストップ特例は使えません）。'],
   'inc.salary': ['税金や社会保険料が引かれる前の、額面の年収です。源泉徴収票の「支払金額」にあたります。', '今年の分は、12月分の給与や冬のボーナスの見込みも足してください。2か所以上から給与がある人は、メインの勤務先の分をここに入れ、ほかは「ほかの勤務先の給与」に入れます。通勤手当（非課税の分）は入れません。', '「600万」のように「万」を付けて入力することもできます。'],
   salaryMode: ['<b>源泉徴収票の年額</b>：源泉徴収票の「支払金額」を1つ入れます。去年の分で照合するときや、源泉徴収票が届いたあとに使います。', '<b>給与明細から見込む</b>：源泉徴収票が届く前（12月末より前）に、もらった給与明細を月ごとに入れて年収を見込みます。1〜12月に支給された分を賞与も含めて全部入れると、源泉徴収票の「支払金額」と同じ額になります。'],
-  payslip: ['給与明細の4つの数字を、<b>支給日の月</b>に入れます。「12月分」の給与が1月に支給されるなら、それは翌年分です。', '<b>総支給額</b>：「支給金合計」など、手当を含めた支給の合計。マイナスの項目（欠勤控除など）や、支給にも控除にも同じ額が出てくる項目（持株会の奨励金、課税の旅費精算など）も、そのまま合計に含めたままでかまいません。',
+  payslip: ['給与明細の数字を、<b>支給日の月</b>に入れます。「12月分」の給与が1月に支給されるなら、それは翌年分です。', '<b>前月と同じ</b>を押すと、前の月の数字がそのまま入ります。健康保険・介護保険・厚生年金は、標準報酬月額が変わる（多くは9月から）まで同じ額なので、総支給額・雇用保険・所得税だけ直せば済みます。',
+    '<b>総支給額</b>：「支給金合計」など、手当を含めた支給の合計。マイナスの項目（欠勤控除など）や、支給にも控除にも同じ額が出てくる項目（持株会の奨励金、課税の旅費精算など）も、そのまま合計に含めたままでかまいません。',
     '<b>非課税の通勤手当</b>：総支給額のうち税金がかからない分。明細に「課税対象支給金」があって支給の合計と同じなら0です。',
-    '<b>社会保険料</b>：健康保険・介護保険・厚生年金・雇用保険の4つの合計。「28830+4960+56730+3407」のように足し算で入れると、自動で合計します。住民税・持株会の積立・財形などは入れません。',
+    '<b>社会保険料</b>：明細の健康保険・介護保険（40〜64歳）・厚生年金・雇用保険を、それぞれの欄に入れます。子ども・子育て支援金が別の行になっている会社はその額を「支援金・その他」に入れます（健康保険料に含まれている明細なら0）。内訳がわからず合計しかない場合も「支援金・その他」に合計を入れれば計算は同じです。住民税・持株会の積立・財形などは入れません。',
     '<b>所得税</b>：その月に源泉徴収された所得税。年末調整で戻った（または追加で引かれた）月は、年末調整の前の額を入れてください。', 'まだもらっていない月は、最後に入れた月と同じ額で見込みます（オレンジの数字）。「安全ライン」はこの見込みの月を除いて計算します。', '源泉徴収票が届いたら、「源泉徴収票の年額」に切り替えると確定の数字で計算できます。'],
-  bonus: ['賞与明細の同じ4つの数字を、支給された月と一緒に入れます。まだ支給されていない冬の賞与などは見込み額を入れて「まだ支給されていない（見込み）」にチェックしてください。「安全ライン」はこの分を除いて計算します。'],
+  bonus: ['賞与明細の同じ数字を、支給された月と一緒に入れます。まだ支給されていない冬の賞与などは見込み額を入れて「まだ支給されていない（見込み）」にチェックしてください。「安全ライン」はこの分を除いて計算します。'],
   'inc.bizRevenueExpected': ['12月31日までに、これから入りそうな売上の見込みです。上限はこの分も含めて計算し、「安全ライン」はこの分を入れずに計算します。', '請求や入金が済んだら、この欄から上の「確定した分」に移してください。年が明けて1年分が確定したら、この欄は0にします。'],
   'wh.salaryTax': ['源泉徴収票の「源泉徴収税額」。年末調整が済んだあとの金額です。'],
   'inc.salary2': ['2か所目以降の勤務先（掛け持ちのアルバイト、法人の役員報酬など）からもらった給与の合計。その勤務先の源泉徴収票の「支払金額」です。複数あれば足し算で入れられます。', '給与が2か所以上あると、原則として確定申告が必要になります（ワンストップ特例は使えません）。'],
@@ -1169,7 +1175,8 @@ const SECTIONS = [
     { k: 'wh.prepaid', type: YEN, label: '予定納税額', sub: '7月・11月に納めた分の合計' }
   ] }
 ];
-const SLIP_FIELDS = [['gross', '総支給額'], ['nontax', '非課税の通勤手当'], ['social', '社会保険料'], ['tax', '所得税']];
+const SLIP_FIELDS = [['gross', '総支給額'], ['nontax', '非課税の通勤手当'], ['health', '健康保険'], ['care', '介護保険'], ['pension', '厚生年金'], ['employ', '雇用保険'], ['social', '支援金・その他'], ['tax', '所得税']];
+const SOC_KEYS = ['health', 'care', 'pension', 'employ', 'social'];
 
 /* ================= 状態と保存 ================= */
 function emptyData() {
@@ -1199,9 +1206,9 @@ function sampleData() {
   return d;
 }
 function newDep(label, birth) { return { label: label || '', birth: birth || '', salary: 0, other: 0, disability: 'none', together: true, lineal: false, senju: false }; }
-function emptySlip() { return { gross: 0, nontax: 0, social: 0, tax: 0 }; }
+function emptySlip() { return { gross: 0, nontax: 0, health: 0, care: 0, pension: 0, employ: 0, social: 0, tax: 0 }; }
 function newAsset() { return { name: '', cost: 0, year: 2026, month: 1, life: 4, ratio: 100, kind: 'misc', method: 'auto' }; }
-function newBonus(month) { return { month: month || 12, gross: 0, nontax: 0, social: 0, tax: 0, estimate: true }; }
+function newBonus(month) { return { month: month || 12, ...emptySlip(), estimate: true }; }
 
 function deepMerge(base, src) {
   if (Array.isArray(base)) return Array.isArray(src) ? src : base;
@@ -1234,8 +1241,9 @@ function normalize(data, ver) {
 
 /* 給与明細の集計：まだもらっていない月は、最後に入れた月と同じ額で見込む */
 function slipDerived(s) {
-  const num = (r) => ({ gross: Math.max(0, +r.gross || 0), nontax: Math.max(0, +r.nontax || 0), social: Math.max(0, +r.social || 0), tax: Math.max(0, +r.tax || 0) });
-  const has = (r) => (+r.gross || 0) + (+r.nontax || 0) + (+r.social || 0) + (+r.tax || 0) > 0;
+  const num = (r) => { const o = {}; for (const [k] of SLIP_FIELDS) o[k] = Math.max(0, +r[k] || 0); return o; };
+  const has = (r) => SLIP_FIELDS.some(([k]) => (+r[k] || 0) > 0);
+  const soc = (r) => SOC_KEYS.reduce((x, k) => x + r[k], 0);
   const ms = s.payslips.months;
   let last = -1;
   ms.forEach((r, i) => { if (has(r)) last = i; });
@@ -1247,7 +1255,7 @@ function slipDerived(s) {
   const bon = s.payslips.bonuses.map(b => ({ ...num(b), month: +b.month || 12, estimate: !!b.estimate }));
   const taxable = (r) => Math.max(0, r.gross - r.nontax);
   const t = { salary: 0, social: 0, tax: 0, uSalary: 0, uSocial: 0, uTax: 0, projected: 0, entered: 0 };
-  const add = (r, unsure) => { t.salary += taxable(r); t.social += r.social; t.tax += r.tax; if (unsure) { t.uSalary += taxable(r); t.uSocial += r.social; t.uTax += r.tax; } };
+  const add = (r, unsure) => { t.salary += taxable(r); t.social += soc(r); t.tax += r.tax; if (unsure) { t.uSalary += taxable(r); t.uSocial += soc(r); t.uTax += r.tax; } };
   rows.forEach(r => { add(r, r.state === 'projected'); if (r.state === 'projected') t.projected++; if (r.state === 'entered') t.entered++; });
   bon.forEach(b => add(b, b.estimate));
   return { rows, bon, last, ...t };
@@ -1423,7 +1431,7 @@ function salaryBlockHTML(s) {
   const hp = helpHTML('payslip'), hb = helpHTML('bonus');
   const cell = (path, v, cap) => `<label class="sf"><span class="cap2">${cap}</span><input class="yen" data-k="${path}" data-type="yen" inputmode="tel" autocomplete="off" value="${esc(fmtYenInput(+v || 0))}" placeholder="0" aria-label="${cap}"></label>`;
   const months = s.payslips.months.map((r, i) => `<div class="slip" data-m="${i}">
-      <div class="sm">${i + 1}月支給<span class="tag" data-tag="${i}"></span></div>
+      <div class="sm">${i + 1}月支給<span class="tag" data-tag="${i}"></span>${i > 0 ? `<button type="button" class="linkbtn" data-act="copyPrev" data-i="${i}" aria-label="${i + 1}月に${i}月と同じ数字を入れる">前月と同じ</button>` : ''}</div>
       ${SLIP_FIELDS.map(([f, cap]) => cell(`payslips.months.${i}.${f}`, r[f], cap)).join('')}
     </div>`).join('');
   const monthOpts = (m) => Array.from({ length: 12 }, (_, k) => `<option value="${k + 1}" ${+m === k + 1 ? 'selected' : ''}>${k + 1}月</option>`).join('');
@@ -1645,6 +1653,10 @@ document.addEventListener('click', (e) => {
   if (a === 'delDon') { s.donations.splice(i, 1); markEdited(); renderForm(); }
   if (a === 'addDep') { s.deps.push(newDep('', '')); markEdited(); renderForm(); focusLast('[data-k^="deps."][data-k$=".label"]'); }
   if (a === 'delDep') { s.deps.splice(i, 1); markEdited(); renderForm(); }
+  if (a === 'copyPrev') {
+    const src = slipDerived(s).rows[i - 1];
+    if (src && src.state !== 'empty') { const o = {}; for (const [k] of SLIP_FIELDS) o[k] = src[k]; s.payslips.months[i] = o; markEdited(); renderForm(); const g = document.querySelector(`input[data-k="payslips.months.${i}.gross"]`); if (g) g.focus(); }
+  }
   if (a === 'addAsset') { const na = newAsset(); na.year = +s.year || 2026; s.assets.push(na); markEdited(); renderForm(); }
   if (a === 'delAsset') { s.assets.splice(i, 1); markEdited(); renderForm(); }
   if (a === 'addBonus') { s.payslips.bonuses.push(newBonus(12)); markEdited(); renderForm(); }
