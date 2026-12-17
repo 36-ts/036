@@ -1037,7 +1037,8 @@ const HELP = {
   'dep.lineal': ['あなたか配偶者の親・祖父母の場合にチェック。70歳以上で同居なら「同居老親等」として控除が大きくなります。'],
   'dep.together': ['同居している場合にチェック。同居老親等や、同居の特別障害者の判定に使います。'],
   'dep.senju': ['あなたの事業の専従者として給与を受けている人は扶養の対象外です。'],
-  'ded.socialIns': ['給与から引かれた健康保険・厚生年金・雇用保険（源泉徴収票の「社会保険料等の金額」）に、自分で払った国民健康保険・国民年金・介護保険料などを足した年額です。', '家族の分を払った場合も含められます。年の途中なら年間の見込みで入れてください。'],
+  'ded.socialIns': ['給与から天引きされた分<b>以外</b>の社会保険料の年額です。自分で払った国民健康保険・国民年金・介護保険料など。家族（子どもなど）の国民年金をあなたが払った分も入れられます。', '給与から天引きされた社会保険料は「4 収入と所得」の給与の欄で入れます（源泉徴収票の年額なら「社会保険料等の金額」、給与明細なら各月の社会保険料）。'],
+  'inc.salarySocial': ['源泉徴収票の「社会保険料等の金額」。給与から天引きされた健康保険・介護保険・厚生年金・雇用保険の1年分です。'],
   'ded.smallBiz': ['iDeCo（個人型確定拠出年金）、小規模企業共済、企業型DCの本人掛金（マッチング拠出）の年額。'],
   life: ['保険会社から届く「控除証明書」の申告額（年間の保険料）を入れます。2012年以降に契約したものが「新」、2011年以前が「旧」です。', '23歳未満の扶養親族（子どもなど）がいる人は、2026年分から一般の生命保険料の控除の上限が4万円から6万円に増えます（自動で計算）。'],
   'ded.lifeNewGeneral': ['死亡保障などの生命保険（2012年以降の契約）。'],
@@ -1128,7 +1129,7 @@ const SECTIONS = [
   ] },
   { id: 'family', no: '5', title: '家族', custom: 'family' },
   { id: 'deduct', no: '6', title: '保険料・医療費などの控除', fields: [
-    { k: 'ded.socialIns', type: YEN, label: (s) => s.salaryMode === 'payslip' ? '給与天引き以外の社会保険料' : '社会保険料', sub: (s) => s.salaryMode === 'payslip' ? '国保・国民年金など（給与明細の分は自動で合計）' : '健康保険・年金・雇用保険など（2か所目の給与の分は4に入れる）' },
+    { k: 'ded.socialIns', type: YEN, label: '給与天引き以外の社会保険料', sub: '国保・国民年金など（給与の分は4に入れる）' },
     { k: 'ded.smallBiz', type: YEN, label: 'iDeCo・小規模企業共済' }
   ], groups: [
     { id: 'g-life', title: '生命保険料', help: 'life', fields: [
@@ -1180,7 +1181,7 @@ function emptyData() {
     assets: [],
     donations: [],
     self: { birth: '', disability: 'none', widow: 'none', student: false, multiSalary: false },
-    inc: { salary: 0, salary2: 0, salary2Social: 0, bizRevenue: 0, bizRevenueExpected: 0, bizExpense: 0, reRevenue: 0, reExpense: 0, blue: '0', pension: 0, miscRevenue: 0, miscExpense: 0, tempRevenue: 0, tempExpense: 0, dividendSogo: 0, stockDeclare: false, stockGain: 0, stockDividend: 0, futures: 0, landLongGain: 0, landLongSpecial: 0, landShortGain: 0, landShortSpecial: 0, carryNet: 0, carryCasualty: 0, carryStock: 0, carryFutures: 0 },
+    inc: { salary: 0, salarySocial: 0, salary2: 0, salary2Social: 0, bizRevenue: 0, bizRevenueExpected: 0, bizExpense: 0, reRevenue: 0, reExpense: 0, blue: '0', pension: 0, miscRevenue: 0, miscExpense: 0, tempRevenue: 0, tempExpense: 0, dividendSogo: 0, stockDeclare: false, stockGain: 0, stockDividend: 0, futures: 0, landLongGain: 0, landLongSpecial: 0, landShortGain: 0, landShortSpecial: 0, carryNet: 0, carryCasualty: 0, carryStock: 0, carryFutures: 0 },
     spouse: { has: false, birth: '', salary: 0, other: 0, disability: 'none', together: true, senju: false },
     deps: [],
     ded: { socialIns: 0, smallBiz: 0, lifeNewGeneral: 0, lifeOldGeneral: 0, lifeNewCare: 0, lifeNewPension: 0, lifeOldPension: 0, quake: 0, oldLongTerm: 0, medicalType: 'normal', medicalPaid: 0, medicalReimb: 0, selfMedPaid: 0, casualtyLoss: 0, disasterExpense: 0, otherDonationIT: 0, otherDonationRT: 0 },
@@ -1191,7 +1192,7 @@ function sampleData() {
   const d = emptyData();
   d.self.birth = '1985-04-10';
   d.inc.salary = 6000000;
-  d.ded.socialIns = 870000; d.ded.lifeNewGeneral = 80000; d.ded.lifeNewCare = 30000;
+  d.inc.salarySocial = 870000; d.ded.lifeNewGeneral = 80000; d.ded.lifeNewCare = 30000;
   d.spouse = { has: true, birth: '1987-09-02', salary: 1000000, other: 0, disability: 'none', together: true, senju: false };
   d.deps = [newDep('長男', '2009-05-20'), newDep('長女', '2015-11-03')];
   d.donations = [{ name: '例：A町', amount: 20000 }, { name: '例：B市', amount: 10000 }];
@@ -1211,8 +1212,10 @@ function deepMerge(base, src) {
   }
   return src === undefined ? base : src;
 }
-function normalize(data) {
+function normalize(data, ver) {
   const d = deepMerge(emptyData(), data || {});
+  // 旧形式：源泉徴収票の年額のとき、6の社会保険料に給与天引きの分も入っていた → 4の「社会保険料等の金額」へ移す（合計は同じ）
+  if ((+ver || 1) < 2 && d.salaryMode !== 'payslip' && +d.inc.salary > 0 && +d.ded.socialIns > 0) { d.inc.salarySocial = +d.ded.socialIns; d.ded.socialIns = 0; }
   d.deps = (d.deps || []).map(x => deepMerge(newDep(), x));
   d.donations = (d.donations || []).map(x => ({ name: String(x.name || ''), amount: +x.amount || 0 }));
   const srcMonths = (d.payslips && Array.isArray(d.payslips.months)) ? d.payslips.months : [];
@@ -1300,6 +1303,7 @@ function effectiveInput(s) {
     const eb = slip.bon.filter(b => b.estimate);
     if (eb.length) excluded.push([`${eb.map(b => b.month + '月').join('・')}の賞与（見込み）`, eb.reduce((x, b) => x + Math.max(0, b.gross - b.nontax), 0)]);
   }
+  if (s.salaryMode !== 'payslip') inp.ded.socialIns = (+s.ded.socialIns || 0) + Math.max(0, +s.inc.salarySocial || 0);
   // ほかの勤務先の給与
   const sal2 = Math.max(0, +s.inc.salary2 || 0);
   if (sal2 > 0) {
@@ -1326,9 +1330,9 @@ function effectiveInput(s) {
 const STORE_KEY = 'furusato-limit:v1';
 let store = null;
 function loadStore() {
-  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.profiles) && s.profiles.length) { s.profiles = s.profiles.map(p => ({ id: p.id || uid(), name: p.name || '名前なし', sample: !!p.sample, data: normalize(p.data) })); if (!s.profiles.find(p => p.id === s.current)) s.current = s.profiles[0].id; return s; } } } catch (e) { /* 保存できない環境 */ }
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.profiles) && s.profiles.length) { s.profiles = s.profiles.map(p => ({ id: p.id || uid(), name: p.name || '名前なし', sample: !!p.sample, data: normalize(p.data, s.ver) })); s.ver = 2; if (!s.profiles.find(p => p.id === s.current)) s.current = s.profiles[0].id; return s; } } } catch (e) { /* 保存できない環境 */ }
   const id = uid();
-  return { current: id, profiles: [{ id, name: '自分', sample: true, data: sampleData() }] };
+  return { ver: 2, current: id, profiles: [{ id, name: '自分', sample: true, data: sampleData() }] };
 }
 let saveTimer = null;
 function saveStore() {
@@ -1413,6 +1417,7 @@ function salaryBlockHTML(s) {
   if (s.salaryMode !== 'payslip') {
     return `<div class="rows">${seg}
       ${inputHTML({ k: 'inc.salary', type: YEN, label: '給与の年収（額面）', sub: '源泉徴収票の「支払金額」' }, 'inc.salary', s.inc.salary)}
+      ${inputHTML({ k: 'inc.salarySocial', type: YEN, label: '社会保険料等の金額', sub: '源泉徴収票の同じ名前の欄' }, 'inc.salarySocial', s.inc.salarySocial)}
     </div>`;
   }
   const hp = helpHTML('payslip'), hb = helpHTML('bonus');
@@ -1489,7 +1494,7 @@ function updateSlipView() {
     });
   });
   const sum = $('#slipSum');
-  if (sum) sum.innerHTML = `<span>年収（課税される支給の合計）<b>${yen(d.salary)}円</b></span><span>うち見込み <b>${yen(d.uSalary)}円</b></span><span>社会保険料 <b>${yen(d.social)}円</b></span><span>所得税 <b>${yen(d.tax)}円</b></span><span>入力済み ${d.entered}か月・見込み ${d.projected}か月・賞与 ${d.bon.length}回</span>`;
+  if (sum) sum.innerHTML = `<span>年収（課税される支給の合計）<b>${yen(d.salary)}円</b></span><span>うち見込み <b>${yen(d.uSalary)}円</b></span><span>社会保険料 <b>${yen(d.social)}円</b></span><span>所得税 <b>${yen(d.tax)}円</b></span><span>入力済み ${d.entered}か月・見込み ${d.projected}か月・賞与 ${d.bon.length}回</span>${+s.inc.salary > 0 ? `<span>源泉徴収票の年額に入っている ${yen(+s.inc.salary)}円 との差 <b>${(d.salary - s.inc.salary >= 0 ? '+' : '−') + yen(Math.abs(d.salary - s.inc.salary))}円</b>（計算には使っていません）</span>` : ''}`;
   const ts = $('#slipTaxSum');
   if (ts) ts.textContent = yen(d.tax);
 }
@@ -1676,6 +1681,13 @@ $('#deleteProfile').addEventListener('click', () => {
   $('#delOk').onclick = () => { store.profiles = store.profiles.filter(p => p.id !== store.current); inlinePanel(''); switchTo(store.profiles[0].id); };
   $('#delNo').onclick = () => inlinePanel('');
 });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act="switchMode"]');
+  if (!b) return;
+  S().salaryMode = b.dataset.mode === 'payslip' ? 'payslip' : 'annual';
+  markEdited(); saveStore(); renderForm(); recalc();
+  const sec = document.getElementById('sec-income'); if (sec) sec.scrollIntoView({ block: 'start' });
+});
 $('#wipeAll').addEventListener('click', () => {
   const n = store.profiles.length;
   inlinePanel(`<div class="msg warn" style="display:grid;gap:8px"><span>このブラウザに保存されている<b>${n}人分</b>の入力（寄附の記録・収入・家族など）をすべて削除して、最初の空の状態に戻します。元に戻せません。</span><span>必要なら先に「保存・復元」でファイルに保存してください。保存済みのファイルは消えません。</span><div class="toolbar"><button class="btn danger small" id="wipeOk" type="button">すべて削除する</button><button class="btn small ghost" id="wipeNo" type="button">やめる</button></div></div>`);
@@ -1683,7 +1695,7 @@ $('#wipeAll').addEventListener('click', () => {
   $('#wipeOk').onclick = () => {
     try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 保存できない環境 */ }
     const id = uid();
-    store = { current: id, profiles: [{ id, name: '自分', sample: false, data: emptyData() }] };
+    store = { ver: 2, current: id, profiles: [{ id, name: '自分', sample: false, data: emptyData() }] };
     saveStore();   // 空の状態を保存（開き直しても例の数字に戻らないように）
     trialAmount = null;
     openGroups.clear();
@@ -1722,7 +1734,7 @@ function toB64(str) { const bytes = new TextEncoder().encode(str); let bin = '';
 function fromB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
 function makeCode(scope) {
   const list = scope === 'all' ? store.profiles : [cur()];
-  const payload = { v: 1, p: list.map(p => ({ n: p.name, d: compact(p.data, emptyData()) })) };
+  const payload = { v: 2, p: list.map(p => ({ n: p.name, d: compact(p.data, emptyData()) })) };
   return 'FRST1:' + toB64(JSON.stringify(payload));
 }
 function readCode(text) {
@@ -1735,7 +1747,7 @@ function readCode(text) {
   else throw new Error('保存ファイル（または「FRST1:」で始まる保存コード）ではないようです。');
   const obj = JSON.parse(json);
   if (!obj || !Array.isArray(obj.p) || !obj.p.length) throw new Error('保存データの中身が読み取れませんでした。');
-  return obj.p.map(x => ({ name: String(x.n || '名前なし'), data: normalize(x.d || {}) }));
+  return obj.p.map(x => ({ name: String(x.n || '名前なし'), data: normalize(x.d || {}, obj.v) }));
 }
 const scopeNow = () => document.querySelector('input[name="exportScope"]:checked').value;
 function todayStamp() {
@@ -1858,6 +1870,16 @@ function recalc() {
       const sa = analyze(eff.safe);
       a.safe = { limit: sa.noLimit ? 0 : Math.min(sa.limit, a.limit) };
     }
+    // もう一方の給与の入れ方でも計算して見比べる
+    a.other = null;
+    const otherMode = s.salaryMode === 'payslip' ? 'annual' : 'payslip';
+    const otherHas = otherMode === 'annual' ? +s.inc.salary > 0 : slipDerived(s).salary > 0;
+    const curHas = s.salaryMode === 'annual' ? +s.inc.salary > 0 : slipDerived(s).salary > 0;
+    if (otherHas && curHas) {
+      const os = JSON.parse(JSON.stringify(s)); os.salaryMode = otherMode;
+      const oe = effectiveInput(os), oa = analyze(oe.inp);
+      a.other = { mode: otherMode, limit: oa.noLimit ? 0 : oa.limit, salary: oe.inp.inc.salary, social: oe.inp.ded.socialIns, noLimit: oa.noLimit };
+    }
   } catch (err) { console.error(err); $('#result').innerHTML = `<div class="notice"><div class="nb"><p class="small">計算できませんでした。入力を確かめてください。</p></div></div>`; return; }
   last = a;
   renderResult(a);
@@ -1942,6 +1964,7 @@ function renderResult(a) {
       </div>
       <div class="bar ${over ? 'over' : ''}" role="img" aria-label="上限に対する寄附済みの割合 ${Math.round(pct)}%"><i style="width:${pct}%"></i></div>
       ${a.safe ? safeHTML(a) : ''}
+      ${a.other ? compareHTML(a) : ''}
       <p class="small">上限まで寄附したときの実際の自己負担：<b class="num">${yen(a.burdenAtLimit)}円</b>${hB.btn}</p>${hB.box}
       ${over ? `<p class="small" style="color:var(--bad)">いまの寄附額での自己負担：<b class="num">${yen(a.burdenAtDonated)}円</b></p>` : ''}`;
   }
@@ -1967,6 +1990,22 @@ function renderResult(a) {
   $('#bbRestLbl').textContent = rest < 0 ? '超過' : '残り';
   $('#bbRest').textContent = a.noLimit ? '—' : yen(Math.abs(rest)) + '円';
   $('#bbRest').style.color = rest < 0 ? 'var(--bad)' : '';
+}
+function compareHTML(a) {
+  const o = a.other, s = S();
+  const name = (m) => m === 'annual' ? '源泉徴収票の年額' : '給与明細から見込む';
+  const curSal = a.eff.inp.inc.salary, curSoc = a.eff.inp.ded.socialIns;
+  const d = (x) => (x >= 0 ? '+' : '−') + yen(Math.abs(x));
+  return `<div class="safe">
+    <div class="k">「${name(o.mode)}」で計算すると</div>
+    <div class="v">${o.noLimit ? '—' : yen(o.limit)}<small>円</small> <small>（いまの計算との差 ${o.noLimit ? '—' : d(o.limit - a.limit)}円）</small></div>
+    <table class="refund"><thead><tr><th></th><th>${name(s.salaryMode)}<br>（いま）</th><th>${name(o.mode)}</th></tr></thead><tbody>
+      <tr><th>給与の年収</th><td>${yen(curSal)}円</td><td>${yen(o.salary)}円</td></tr>
+      <tr><th>社会保険料の合計</th><td>${yen(curSoc)}円</td><td>${yen(o.social)}円</td></tr>
+      <tr><th>上限</th><td>${a.noLimit ? '—' : yen(a.limit) + '円'}</td><td>${o.noLimit ? '—' : yen(o.limit) + '円'}</td></tr>
+    </tbody></table>
+    <div class="toolbar"><button type="button" class="btn small" data-act="switchMode" data-mode="${o.mode}">「${name(o.mode)}」に切り替える</button></div>
+  </div>`;
 }
 function safeHTML(a) {
   const h = helpHTML('safe');
