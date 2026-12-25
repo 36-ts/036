@@ -152,6 +152,7 @@ details.grp > .rows { padding-top: 0; }
 .slip .sf { display: grid; gap: 2px; min-width: 0; }
 .slip .sf .cap2 { display: none; font-size: 11.5px; color: var(--muted); }
 .slip input.yen { padding: 6px 5px; font-size: 14.5px; }
+input.yen.hasexpr:not(:focus) { box-shadow: inset 3px 0 0 var(--accent); }
 .slip .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-size: 11.5px; font-weight: 400; text-decoration: underline; cursor: pointer; align-self: flex-start; }
 .slip.projected input.yen::placeholder { color: var(--warn); opacity: 1; }
 .slip .bx { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; font-size: 13.5px; }
@@ -1253,6 +1254,7 @@ function emptyData() {
     payslips: { months: Array.from({ length: 12 }, emptySlip), bonuses: [] },
     wh: { salaryTax: 0, salary2Tax: 0, otherTax: 0, prepaid: 0, yearEndAdj: 0 },
     assets: [],
+    exprs: {},
     donations: [],
     self: { birth: '', disability: 'none', widow: 'none', student: false, multiSalary: false },
     inc: { salary: 0, salarySocial: 0, salary2: 0, salary2Social: 0, bizRevenue: 0, bizRevenueExpected: 0, bizExpense: 0, reRevenue: 0, reExpense: 0, blue: '0', pension: 0, miscRevenue: 0, miscExpense: 0, tempRevenue: 0, tempExpense: 0, dividendSogo: 0, stockDeclare: false, stockGain: 0, stockDividend: 0, futures: 0, landLongGain: 0, landLongSpecial: 0, landShortGain: 0, landShortSpecial: 0, carryNet: 0, carryCasualty: 0, carryStock: 0, carryFutures: 0 },
@@ -1299,6 +1301,7 @@ function normalize(data, ver) {
   };
   if (d.salaryMode !== 'payslip') d.salaryMode = 'annual';
   d.assets = (d.assets || []).map(x => deepMerge(newAsset(), x));
+  const ex = {}; if (d.exprs && typeof d.exprs === 'object') for (const [k, v] of Object.entries(d.exprs)) if (typeof v === 'string' && v) ex[k] = v; d.exprs = ex;
   // 旧形式（「うち未確定」）からの移行
   if (+d.inc.bizUncertain > 0) { const u = Math.min(+d.inc.bizUncertain, Math.max(0, +d.inc.bizRevenue || 0)); d.inc.bizRevenue = (+d.inc.bizRevenue || 0) - u; d.inc.bizRevenueExpected = (+d.inc.bizRevenueExpected || 0) + u; }
   delete d.inc.bizUncertain; delete d.inc.salaryUncertain;
@@ -1499,7 +1502,7 @@ function inputHTML(f, path, val, helpKey) {
   const h = helpHTML(helpKey || f.k);
   let ctl = '';
   if (f.type === YEN) {
-    ctl = `<div class="in"><input class="yen" id="${id}" data-k="${path}" data-type="yen" ${f.signed ? 'data-signed="1"' : ''} inputmode="${f.signed ? 'text' : 'numeric'}" autocomplete="off" value="${esc(fmtYenInput(+val || 0))}" placeholder="0"><span class="unit">円</span></div>`;
+    ctl = `<div class="in"><input class="yen" id="${id}" data-k="${path}" data-type="yen" ${f.signed ? 'data-signed="1"' : ''} inputmode="${f.signed ? 'text' : 'tel'}" autocomplete="off" value="${esc(fmtYenInput(+val || 0))}" placeholder="0"><span class="unit">円</span></div>`;
   } else if (f.type === 'pct') {
     ctl = `<div class="in"><input class="yen" id="${id}" data-k="${path}" data-type="pct" inputmode="decimal" value="${esc(val)}"><span class="unit">%</span></div>`;
   } else if (f.type === 'select') {
@@ -1637,12 +1640,13 @@ function renderForm() {
   applyVisibility();
   updateSlipView();
   updateAssetView();
+  applyExprMarks();
 }
 function donationsHTML(s) {
   const h = helpHTML('donations');
   const rows = s.donations.map((d, i) => `<div class="donitem"><div class="donrow">
       <input type="text" class="txt" data-k="donations.${i}.name" value="${esc(d.name)}" placeholder="自治体名（例：○○町）" aria-label="自治体名${i + 1}">
-      <div class="in"><input class="yen" data-k="donations.${i}.amount" data-type="yen" inputmode="numeric" value="${esc(fmtYenInput(+d.amount || 0))}" placeholder="0" aria-label="寄附額${i + 1}"><span class="unit">円</span></div>
+      <div class="in"><input class="yen" data-k="donations.${i}.amount" data-type="yen" inputmode="tel" value="${esc(fmtYenInput(+d.amount || 0))}" placeholder="0" aria-label="寄附額${i + 1}"><span class="unit">円</span></div>
       <button type="button" class="btn small ghost" data-act="delDon" data-i="${i}" aria-label="${i + 1}行目を削除">削除</button>
     </div>
     <div class="donmeta">
@@ -1714,7 +1718,12 @@ function onInput(e) {
   const s = S();
   let v;
   if (el.type === 'checkbox') v = el.checked;
-  else if (el.dataset.type === 'yen') v = parseYen(el.value, !!el.dataset.signed);
+  else if (el.dataset.type === 'yen') {
+    v = parseYen(el.value, !!el.dataset.signed);
+    const raw = String(el.value).normalize('NFKC').replace(/[\s円¥￥]/g, '');
+    if (!s.exprs) s.exprs = {};
+    if (isExpr(raw)) s.exprs[k] = raw; else delete s.exprs[k];
+  }
   else if (el.dataset.type === 'pct') v = parseFloat(String(el.value).normalize('NFKC')) || 0;
   else v = el.value;
   setP(s, k, v);
@@ -1740,9 +1749,27 @@ function updateGroupSums() {
 }
 document.addEventListener('input', (e) => { if (e.target.closest('#form')) onInput(e); });
 document.addEventListener('change', (e) => { if (e.target.closest('#form')) onInput(e); });
+function isExpr(raw) { const t = String(raw || '').replace(/,/g, '').replace(/[−ー]/g, '-'); return /[0-9万千][+\-]/.test(t) || /^\+/.test(t); }
+/* 足し算で入れた欄：入力中は式、離れたら合計を表示 */
+function applyExprMarks() {
+  const s = S(); if (!s.exprs) s.exprs = {};
+  document.querySelectorAll('#form input[data-type="yen"]').forEach(el => {
+    const k = el.dataset.k, ex = s.exprs[k];
+    if (ex && parseYen(ex, !!el.dataset.signed) !== (+getP(s, k) || 0)) delete s.exprs[k];   // 数字が変わった古い式は捨てる
+    const has = !!s.exprs[k];
+    el.classList.toggle('hasexpr', has);
+    if (has) el.title = '入力した式：' + s.exprs[k]; else el.removeAttribute('title');
+  });
+}
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!(el.dataset && el.dataset.type === 'yen' && el.closest('#form'))) return;
+  const ex = (S().exprs || {})[el.dataset.k];
+  if (ex && parseYen(ex, !!el.dataset.signed) === (+getP(S(), el.dataset.k) || 0)) el.value = ex;
+});
 document.addEventListener('focusout', (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.type === 'yen' && el.closest('#form')) el.value = fmtYenInput(parseYen(el.value, !!el.dataset.signed));
+  if (el.dataset && el.dataset.type === 'yen' && el.closest('#form')) { el.value = fmtYenInput(parseYen(el.value, !!el.dataset.signed)); applyExprMarks(); }
 });
 document.addEventListener('click', (e) => {
   const q = e.target.closest('.q');
@@ -1763,7 +1790,7 @@ document.addEventListener('click', (e) => {
   if (a === 'delDep') { s.deps.splice(i, 1); markEdited(); renderForm(); }
   if (a === 'copyPrev') {
     const src = slipDerived(s).rows[i - 1];
-    if (src && src.state !== 'empty') { const o = {}; for (const [k] of SLIP_FIELDS) o[k] = src[k]; s.payslips.months[i] = o; markEdited(); renderForm(); const g = document.querySelector(`input[data-k="payslips.months.${i}.gross"]`); if (g) g.focus(); }
+    if (src && src.state !== 'empty') { const o = {}; for (const [k] of SLIP_FIELDS) { o[k] = src[k]; const ex = (s.exprs || {})[`payslips.months.${i - 1}.${k}`]; if (ex && src.state === 'entered') s.exprs[`payslips.months.${i}.${k}`] = ex; else if (s.exprs) delete s.exprs[`payslips.months.${i}.${k}`]; } s.payslips.months[i] = o; markEdited(); renderForm(); const g = document.querySelector(`input[data-k="payslips.months.${i}.gross"]`); if (g) g.focus(); }
   }
   if (a === 'addAsset') { const na = newAsset(); na.year = +s.year || 2026; s.assets.push(na); markEdited(); renderForm(); }
   if (a === 'delAsset') { s.assets.splice(i, 1); markEdited(); renderForm(); }
