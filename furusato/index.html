@@ -60,7 +60,7 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 110px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 150px; }
 header.top { display: grid; gap: 14px; padding-block-end: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .eyebrow { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--accent); font-weight: 700; }
 h1 { font-family: var(--font-display); font-size: clamp(26px, 4.4vw, 38px); line-height: 1.25; margin: 0; letter-spacing: .03em; text-wrap: balance; }
@@ -205,7 +205,13 @@ table.refund tr.res td.pay { color: var(--bad); }
 .chip { display: inline-block; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; line-height: 1.6; }
 .chip.muted { background: var(--line2); color: var(--ink2); }
 .chip.warn { background: var(--warn-soft); color: var(--warn); }
+.donitem { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line2); }
 .donrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 160px) auto; gap: 8px; align-items: center; }
+.donmeta { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 13.5px; }
+.donmeta label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.donmeta input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); }
+.donmeta input.date { font-size: 15px; padding: 5px 8px; }
+.donmeta .warnx { color: var(--bad); font-weight: 700; }
 @media (max-width: 480px) { .donrow { grid-template-columns: minmax(0, 1fr) minmax(0, 120px) auto; } }
 .donsum { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink2); padding-top: 4px; }
 .donsum b { color: var(--ink); }
@@ -284,14 +290,52 @@ table.calc tr.hl td { color: var(--accent); font-weight: 700; }
 ul.plain { margin: 0; padding-left: 1.2em; font-size: 13.5px; }
 ul.plain li { margin: 3px 0; }
 
-.bottombar { display: none; }
+/* 画面下に固定するバー：前へ・次へ、元に戻す・やり直す、印刷 */
+.navbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.08); padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.navbar .nbin { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.navbar .grp2 { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.navbar .nav { flex: 1 1 360px; }
+.navbar .navlabel { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navbar .navlabel small { color: var(--muted); font-weight: 400; margin-right: 6px; font-family: var(--font-num); }
+.navbar .btn { padding: 8px 12px; }
+.navbar .btn:disabled { opacity: .4; cursor: default; }
+.navbar .bb { display: none; line-height: 1.25; min-width: 0; }
+.navbar .bb span { font-size: 11px; color: var(--ink2); display: block; }
+.navbar .bb b { font-family: var(--font-num); font-size: 16px; font-variant-numeric: tabular-nums; }
+.navbar .bb.rest b { color: var(--accent); }
+.sheet, .result { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px); }
 @media (max-width: 980px) {
-  .bottombar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
-  .bottombar .bb { display: grid; line-height: 1.3; min-width: 0; }
-  .bottombar .bb span { font-size: 11.5px; color: var(--ink2); }
-  .bottombar .bb b { font-family: var(--font-num); font-size: 18px; font-variant-numeric: tabular-nums; }
-  .bottombar .bb.rest b { color: var(--accent); }
+  .navbar .bb { display: block; }
 }
+@media (max-width: 560px) {
+  .navbar .nav { flex-basis: 100%; }
+  .navbar .btn { padding: 7px 10px; font-size: 13px; }
+  .navbar .tx { display: none; }
+}
+#printSheet { display: none; }
+@media print {
+  @page { size: A4; margin: 11mm 10mm; }
+  html, body { background: #fff !important; }
+  :root { padding: 0 !important; }
+  .wrap, .navbar { display: none !important; }
+  #printSheet { display: block !important; color: #000; background: #fff; font-family: var(--font-body); font-size: 9.5pt; line-height: 1.45; }
+  #printSheet * { color: #000 !important; }
+}
+#printSheet h1 { font-family: var(--font-display); font-size: 15pt; margin: 0 0 2mm; }
+#printSheet .ps-meta { display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 9pt; margin-bottom: 1.5mm; }
+#printSheet .ps-note { font-size: 8.5pt; border: 0.3mm solid #000; padding: 1.5mm 2.5mm; margin: 0 0 3mm; }
+#printSheet .ps-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; }
+#printSheet section { break-inside: avoid; margin-bottom: 3mm; }
+#printSheet h2 { font-size: 10.5pt; margin: 0 0 1mm; padding: 0.8mm 2mm; border-left: 1.5mm solid #000; background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#printSheet table { width: 100%; border-collapse: collapse; }
+#printSheet th, #printSheet td { border: 0.25mm solid #666; padding: 0.7mm 1.6mm; vertical-align: top; }
+#printSheet th { text-align: left; font-weight: 400; }
+#printSheet td { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#printSheet thead th { font-size: 8pt; text-align: center; background: #f4f4f4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#printSheet tr.sum th, #printSheet tr.sum td { font-weight: 700; border-top: 0.5mm solid #000; }
+#printSheet tr.big th, #printSheet tr.big td { font-weight: 700; font-size: 11pt; }
+#printSheet td.l { text-align: left; font-family: var(--font-body); white-space: normal; }
+#printSheet .ps-foot { font-size: 8pt; margin-top: 2mm; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -307,9 +351,13 @@ ul.plain li { margin: 3px 0; }
       <button class="btn small" id="addProfile" type="button">＋ 別の人の計算を作る</button>
       <button class="btn small ghost" id="renameProfile" type="button">名前を変える</button>
       <button class="btn small ghost" id="deleteProfile" type="button">この人を削除</button>
+      <button class="btn small ghost" id="nextYear" type="button">来年用にコピー</button>
       <button class="btn small danger" id="wipeAll" type="button">すべての情報を削除</button>
       <button class="btn small primary" id="codeToggle" type="button" aria-expanded="false" aria-controls="codePanel">保存・復元</button>
+      <button class="btn small" id="printTop" type="button">印刷・PDF</button>
+      <button type="button" class="q" aria-expanded="false" aria-controls="printHelp" aria-label="印刷とPDFの説明">?</button>
     </div>
+    <div class="help" id="printHelp" hidden><p>「印刷・PDF」を押すと、確定申告書（第一表・第二表）の並びに合わせた試算表を、A4の1〜2枚で印刷します。寄附済みの額で計算した結果です。</p><p><b>PDFで保存するには</b>：印刷の画面で、プリンターの代わりに「PDFに保存」（Chrome・Edge）や「Microsoft Print to PDF」（Windows）を選びます。iPhone は印刷画面の共有ボタンから「ファイルに保存」、Android は「PDF形式で保存」を選びます。</p><p>この試算表は提出用の書類ではありません。確定申告は国税庁の「確定申告書等作成コーナー」などで行ってください。</p></div>
     <div class="help" id="whoHelp" hidden><p>ふるさと納税の上限は、税金を払う人ごとに別々に決まります。夫婦それぞれに収入があって別々に寄附するなら、「＋ 別の人の計算を作る」でもう1人分の計算を作り、ここで切り替えます。</p><p>自分が扶養している子どもや親は、ここではなく「5 家族」の欄に入れます。</p></div>
     <div id="profileInline" hidden></div>
   </header>
@@ -370,11 +418,25 @@ ul.plain li { margin: 3px 0; }
   </section>
 </div>
 
-<div class="bottombar" id="bottombar">
-  <div class="bb"><span>上限</span><b id="bbLimit">—</b></div>
-  <div class="bb rest"><span id="bbRestLbl">残り</span><b id="bbRest">—</b></div>
-  <a class="btn primary small" href="#result">結果を見る</a>
+<div class="navbar" id="navbar" role="navigation" aria-label="入力の移動">
+  <div class="nbin">
+    <div class="grp2 nav">
+      <button class="btn" id="navPrev" type="button" aria-label="前の項目へ">◀<span class="tx"> 前へ</span></button>
+      <div class="navlabel" id="navLabel" aria-live="polite"></div>
+      <button class="btn primary" id="navNext" type="button" aria-label="次の項目へ"><span class="tx">次へ </span>▶</button>
+    </div>
+    <div class="grp2">
+      <button class="btn" id="undoBtn" type="button" aria-label="元に戻す" disabled>↶<span class="tx"> 元に戻す</span></button>
+      <button class="btn" id="redoBtn" type="button" aria-label="やり直す" disabled>↷<span class="tx"> やり直す</span></button>
+    </div>
+    <div class="grp2">
+      <div class="bb"><span>上限</span><b id="bbLimit">—</b></div>
+      <div class="bb rest"><span id="bbRestLbl">残り</span><b id="bbRest">—</b></div>
+      <button class="btn" id="printBtn" type="button" aria-label="印刷・PDF">印刷<span class="tx">・PDF</span></button>
+    </div>
+  </div>
 </div>
+<div id="printSheet"></div>
 
 <script>
 /* ============================================================
@@ -982,7 +1044,10 @@ const HELP = {
   customPrefRate: ['都道府県民税の「所得割」の税率です。神奈川県のように独自に上乗せしている県もあります。'],
   customDesignated: ['政令指定都市に住んでいる場合にチェックします。住民税の控除を市と県に分ける割合が変わります。'],
   mode: ['<b>ワンストップ特例</b>：会社員などで確定申告をしない人が、寄附先の自治体に申請書を出すと、確定申告なしで住民税から引かれる仕組みです。寄附先が5自治体以内で、翌年1月10日までに申請が必要です。', '<b>確定申告</b>：自営業の人、医療費控除を受ける人、住宅ローン控除の1年目の人などは確定申告をします。確定申告をするとワンストップ特例の申請は無効になるので、確定申告書に寄附を全部書きます。', 'どちらでも上限はほぼ同じですが、住宅ローン控除がある人などは差が出ることがあります。確定申告が必要な入力があると、自動で確定申告として計算します。'],
-  donations: ['今年すでに寄附した分を、自治体ごとに入れます。金額は返礼品の値段ではなく、払った寄附金額です。', '同じ自治体に何回寄附しても「1自治体」と数えます（ワンストップ特例の5自治体の数え方）。自治体名は同じ書き方でそろえてください。', '住んでいる市（岐阜市の人なら岐阜市）への寄附も控除の対象ですが、返礼品はもらえません。'],
+  donations: ['今年すでに寄附した分を、自治体ごとに入れます。金額は返礼品の値段ではなく、払った寄附金額です。', '同じ自治体に何回寄附しても「1自治体」と数えます（ワンストップ特例の5自治体の数え方）。自治体名は同じ書き方でそろえてください。', '住んでいる市（岐阜市の人なら岐阜市）への寄附も控除の対象ですが、返礼品はもらえません。',
+    '<b>寄附日</b>：決済した日です。12月31日までに決済した分がその年の寄附になります。選んでいる年と違う年の日付の寄附は、上限の計算から外します。',
+    '<b>ワンストップ申請済み</b>：寄附先の自治体に申請書（またはオンライン申請）を出したらチェック。翌年1月10日必着です。確定申告をする場合は申請が無効になるので不要です。',
+    '<b>受領証明書あり</b>：自治体から届く「寄附金受領証明書」が手元にあればチェック。確定申告で使います。ポータルサイトの「寄附金控除に関する証明書」があれば、1枚で全部の寄附をまとめられます。'],
   'self.birth': ['65歳以上かどうか（年金の控除額が変わります）や、住民税がかからない人の判定に使います。年齢はその年の12月31日時点で判定します。空欄なら65歳未満として計算します。'],
   'self.disability': ['障害者手帳などを持っている場合に選びます。「特別障害者」は、身体障害者手帳1・2級、精神障害者保健福祉手帳1級、療育手帳の重度（A）などです。'],
   'self.widow': ['<b>ひとり親</b>：結婚していない（配偶者と死別・離婚、または生死不明）で、生計を一にする子（総所得62万円以下）がいる人。', '<b>寡婦</b>：夫と死別または離婚して再婚していない女性で、ひとり親に当たらない人（離婚の場合は扶養親族がいること）。', 'どちらも本人の合計所得が500万円以下の場合に限ります。'],
@@ -1226,7 +1291,7 @@ function normalize(data, ver) {
   // 旧形式：源泉徴収票の年額のとき、6の社会保険料に給与天引きの分も入っていた → 4の「社会保険料等の金額」へ移す（合計は同じ）
   if ((+ver || 1) < 2 && d.salaryMode !== 'payslip' && +d.inc.salary > 0 && +d.ded.socialIns > 0) { d.inc.salarySocial = +d.ded.socialIns; d.ded.socialIns = 0; }
   d.deps = (d.deps || []).map(x => deepMerge(newDep(), x));
-  d.donations = (d.donations || []).map(x => ({ name: String(x.name || ''), amount: +x.amount || 0 }));
+  d.donations = (d.donations || []).map(x => ({ name: String(x.name || ''), amount: +x.amount || 0, date: String(x.date || ''), onestop: !!x.onestop, receipt: !!x.receipt }));
   const srcMonths = (d.payslips && Array.isArray(d.payslips.months)) ? d.payslips.months : [];
   d.payslips = {
     months: Array.from({ length: 12 }, (_, i) => deepMerge(emptySlip(), srcMonths[i] || {})),
@@ -1298,6 +1363,8 @@ function assetTotals(s) {
 /* 計算に渡す入力（給与明細の合計や、安全ライン用に未確定分を除いたもの）を作る */
 function effectiveInput(s) {
   const inp = JSON.parse(JSON.stringify(s));
+  const yy = String(s.year);
+  inp.donations = s.donations.filter(d => !d.date || d.date.slice(0, 4) === yy);
   let slip = null, uSal = 0, uSoc = 0;
   const excluded = [];   // 安全ラインで除いたもの（表示用）
   if (s.salaryMode === 'payslip') {
@@ -1346,7 +1413,39 @@ function loadStore() {
   return { ver: 2, current: id, profiles: [{ id, name: '自分', sample: true, data: sampleData() }] };
 }
 let saveTimer = null;
+/* 元に戻す・やり直す（人ごとに、このページを開いている間だけ記録） */
+const HIST = {};
+let histTimer = null, histSuppress = false;
+function ensureHist() { if (store && cur() && !HIST[store.current]) HIST[store.current] = { past: [], future: [], last: JSON.stringify(cur().data) }; }
+function commitHist() {
+  clearTimeout(histTimer); histTimer = null;
+  ensureHist();
+  const h = HIST[store.current], now = JSON.stringify(cur().data);
+  if (now !== h.last) { h.past.push(h.last); if (h.past.length > 100) h.past.shift(); h.last = now; h.future = []; }
+  updateUndoButtons();
+}
+function updateUndoButtons() {
+  const h = HIST[store && store.current];
+  const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn');
+  if (u) u.disabled = !(h && (h.past.length || histTimer));
+  if (r) r.disabled = !(h && h.future.length);
+}
+function stepHist(dir) {
+  if (histTimer) commitHist();
+  ensureHist();
+  const h = HIST[store.current];
+  const from = dir < 0 ? h.past : h.future, to = dir < 0 ? h.future : h.past;
+  if (!from.length) return;
+  to.push(h.last);
+  h.last = from.pop();
+  cur().data = JSON.parse(h.last); cur().sample = false;
+  histSuppress = true; saveStore(); histSuppress = false;
+  renderProfiles(); renderForm(); recalc();
+  if (!$('#codePanel').hidden) updateExport();
+  updateUndoButtons();
+}
 function saveStore() {
+  if (!histSuppress) { clearTimeout(histTimer); histTimer = setTimeout(commitHist, 600); updateUndoButtons(); }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* 無視 */ } }, 250);
 }
@@ -1541,11 +1640,17 @@ function renderForm() {
 }
 function donationsHTML(s) {
   const h = helpHTML('donations');
-  const rows = s.donations.map((d, i) => `<div class="donrow">
+  const rows = s.donations.map((d, i) => `<div class="donitem"><div class="donrow">
       <input type="text" class="txt" data-k="donations.${i}.name" value="${esc(d.name)}" placeholder="自治体名（例：○○町）" aria-label="自治体名${i + 1}">
       <div class="in"><input class="yen" data-k="donations.${i}.amount" data-type="yen" inputmode="numeric" value="${esc(fmtYenInput(+d.amount || 0))}" placeholder="0" aria-label="寄附額${i + 1}"><span class="unit">円</span></div>
       <button type="button" class="btn small ghost" data-act="delDon" data-i="${i}" aria-label="${i + 1}行目を削除">削除</button>
-    </div>`).join('');
+    </div>
+    <div class="donmeta">
+      <label>寄附日 <input type="date" class="date" data-k="donations.${i}.date" value="${esc(d.date)}" aria-label="寄附日${i + 1}"></label>
+      <label><input type="checkbox" data-k="donations.${i}.onestop" ${d.onestop ? 'checked' : ''}>ワンストップ申請済み</label>
+      <label><input type="checkbox" data-k="donations.${i}.receipt" ${d.receipt ? 'checked' : ''}>受領証明書あり</label>
+      <span class="warnx" data-donwarn="${i}"></span>
+    </div></div>`).join('');
   return `<div class="rows"><div class="row wide"><div class="lbl"><span>自治体ごとの寄附額</span>${h.btn}</div>${h.box}</div></div>
     <div class="listbox">${rows || '<p class="small">まだ記録がありません。</p>'}
       <button type="button" class="btn small addbtn" data-act="addDon">＋ 寄附を追加</button>
@@ -1652,7 +1757,7 @@ document.addEventListener('click', (e) => {
   if (!act) return;
   const s = S();
   const a = act.dataset.act, i = +act.dataset.i;
-  if (a === 'addDon') { s.donations.push({ name: '', amount: 0 }); markEdited(); renderForm(); focusLast('[data-k^="donations."][data-k$=".name"]'); }
+  if (a === 'addDon') { s.donations.push({ name: '', amount: 0, date: '', onestop: false, receipt: false }); markEdited(); renderForm(); focusLast('[data-k^="donations."][data-k$=".name"]'); }
   if (a === 'delDon') { s.donations.splice(i, 1); markEdited(); renderForm(); }
   if (a === 'addDep') { s.deps.push(newDep('', '')); markEdited(); renderForm(); focusLast('[data-k^="deps."][data-k$=".label"]'); }
   if (a === 'delDep') { s.deps.splice(i, 1); markEdited(); renderForm(); }
@@ -1671,6 +1776,7 @@ function focusLast(sel) { const els = document.querySelectorAll(sel); if (els.le
 
 /* ================= 人（プロフィール）の管理 ================= */
 function renderProfiles() {
+  ensureHist(); updateUndoButtons();
   $('#profileSel').innerHTML = store.profiles.map(p => `<option value="${p.id}" ${p.id === store.current ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   $('#deleteProfile').disabled = store.profiles.length <= 1;
   $('#sampleBanner').hidden = !cur().sample;
@@ -1702,6 +1808,32 @@ document.addEventListener('click', (e) => {
   S().salaryMode = b.dataset.mode === 'payslip' ? 'payslip' : 'annual';
   markEdited(); saveStore(); renderForm(); recalc();
   const sec = document.getElementById('sec-income'); if (sec) sec.scrollIntoView({ block: 'start' });
+});
+$('#nextYear').addEventListener('click', () => {
+  const p = cur(), d = p.data, ny = String((+d.year || 2026) + 1), has = !!RULES[ny];
+  inlinePanel(`<div class="msg" style="display:grid;gap:8px"><span>「${esc(p.name)}」の入力をもとに、<b>${ny}年用</b>の計算を新しく作ります。</span>
+    <span>引き継ぐもの：住所の市区町村・控除の受け方・本人・家族・保険料などの控除・住宅ローン控除・減価償却の資産・ほかの勤務先や副業の金額（見込みの出発点として）。給与明細から入れていた場合は、1年分の合計を「源泉徴収票の年額」に移します。</span>
+    <span>空にするもの：寄附の記録・給与明細・すでに払った所得税・年末調整の過不足額・見込みの売上。</span>
+    ${has ? '' : `<span style="color:var(--bad)">${ny}年の税のルールはまだ入っていないので、年は${esc(d.year)}年のまま作ります。ルールを追加したら年を切り替えてください。</span>`}
+    <div class="toolbar"><button class="btn primary small" id="nyOk" type="button">作成する</button><button class="btn small ghost" id="nyNo" type="button">やめる</button></div></div>`);
+  $('#nyOk').onclick = () => {
+    const nd = JSON.parse(JSON.stringify(d));
+    if (has) nd.year = ny;
+    if (d.salaryMode === 'payslip') { const sl = slipDerived(d); nd.inc.salary = sl.salary; nd.inc.salarySocial = sl.social; }
+    nd.salaryMode = 'annual';
+    nd.payslips = { months: Array.from({ length: 12 }, emptySlip), bonuses: [] };
+    nd.donations = [];
+    nd.wh = { salaryTax: 0, salary2Tax: 0, otherTax: 0, prepaid: 0, yearEndAdj: 0 };
+    nd.inc.bizRevenueExpected = 0;
+    nd.credits.housingFirstYear = false;
+    const id = uid();
+    store.profiles.push({ id, name: `${p.name}（${has ? ny : d.year}年）`, sample: false, data: normalize(nd, 2) });
+    inlinePanel('');
+    switchTo(id);
+    inlinePanel(`<div class="toolbar"><span class="feedback ok">「${esc(cur().name)}」を作りました。給与・寄附などを入れ直してください。元の計算は「だれの計算」で選べます。</span><button class="btn small ghost" id="nyDone" type="button">閉じる</button></div>`);
+    $('#nyDone').onclick = () => inlinePanel('');
+  };
+  $('#nyNo').onclick = () => inlinePanel('');
 });
 $('#wipeAll').addEventListener('click', () => {
   const n = store.profiles.length;
@@ -1908,7 +2040,19 @@ function renderStatuses(a) {
   const s = S(), P = a.P, R = P.R;
   // 寄附の集計
   const ds = $('#donSum');
-  if (ds) ds.innerHTML = `<span>合計 <b class="num">${yen(a.donated)}円</b></span><span>寄附先 <b class="num">${a.orgs}</b>自治体</span>${s.mode === 'onestop' ? `<span>${a.orgs > 5 ? '<b style="color:var(--bad)">ワンストップ特例は5自治体まで</b>' : 'ワンストップ特例の範囲内'}</span>` : ''}`;
+  if (ds) {
+    const yy = String(s.year);
+    const inYear = s.donations.filter(d => +d.amount > 0 && (!d.date || d.date.slice(0, 4) === yy));
+    const out = s.donations.filter(d => +d.amount > 0 && d.date && d.date.slice(0, 4) !== yy);
+    const orgNames = [...new Set(inYear.map(d => (d.name || '').trim()).filter(Boolean))];
+    const osDone = orgNames.filter(n => inYear.filter(d => (d.name || '').trim() === n).every(d => d.onestop)).length;
+    const rcDone = inYear.filter(d => d.receipt).length;
+    let st = '';
+    if (a.mode === 'onestop') st = `<span>${a.orgs > 5 ? '<b style="color:var(--bad)">ワンストップ特例は5自治体まで</b>' : `ワンストップ申請済み <b class="num">${osDone}/${orgNames.length}</b>自治体（翌年1月10日必着）`}</span>`;
+    else st = `<span>受領証明書あり <b class="num">${rcDone}/${inYear.length}</b>件（確定申告で使う）</span>`;
+    ds.innerHTML = `<span>合計 <b class="num">${yen(a.donated)}円</b></span><span>寄附先 <b class="num">${a.orgs}</b>自治体</span>${st}${out.length ? `<span style="color:var(--bad)">${yy}年以外の日付の寄附 ${out.length}件（${yen(out.reduce((x, d) => x + (+d.amount || 0), 0))}円）は計算から外しています</span>` : ''}`;
+    s.donations.forEach((d, i) => { const w = document.querySelector(`[data-donwarn="${i}"]`); if (w) w.textContent = (d.date && d.date.slice(0, 4) !== yy && +d.amount > 0) ? `${yy}年の寄附ではないため計算から外しています` : ''; });
+  }
   // 配偶者
   const sp = $('#spStatus');
   if (sp && s.spouse.has) {
@@ -1953,6 +2097,7 @@ function messagesFor(a) {
   if (a.why.includes('it')) out.push({ kind: 'info', text: '上限は、寄附金控除で所得税の課税所得が下の税率区分に入るところで決まっています。' });
   if (a.why.includes('legalCap')) out.push({ kind: 'info', text: '上限は、2027年寄附分から始まる特例控除の上限（193万円）で決まっています。' });
   if (a.mode === 'onestop') out.push({ kind: 'info', text: 'ワンストップ特例の申請書は、寄附した翌年の1月10日までに各自治体へ届くように出してください。' });
+  if (a.mode === 'kakutei' && S().donations.some(d => d.onestop)) out.push({ kind: 'info', text: '確定申告をすると、ワンストップ特例の申請は無効になります。申請済みの分も含めて、すべての寄附を確定申告書に書いてください（受領証明書か「寄附金控除に関する証明書」が必要です）。' });
   return out;
 }
 
@@ -2304,11 +2449,223 @@ function renderRules(a) {
     </div>`;
 }
 
+/* ================= 印刷用の試算表（確定申告書の並び） ================= */
+function buildPrintSheet() {
+  const a = last; if (!a) return;
+  const s = S(), P = a.P, R = P.R, eff = a.eff;
+  const D = a.donated;
+  const sc = a.scenarioAt(D, false), s0 = a.sc0;
+  const kakutei = a.mode === 'kakutei';
+  const y = (n) => yen(n);
+  const row = (label, v, cls) => `<tr class="${cls || ''}"><th>${label}</th><td>${v === '' ? '' : y(v)}</td></tr>`;
+  const row2 = (label, v1, v2, cls) => `<tr class="${cls || ''}"><th>${label}</th><td>${v1 === '' ? '' : y(v1)}</td><td>${v2 === '' ? '' : y(v2)}</td></tr>`;
+  const today = new Date();
+  const inp = eff.inp.inc;
+
+  // 収入金額等・所得金額等
+  const incRows = [];
+  const addInc = (label, rev, inc) => { if (rev || inc) incRows.push([label, rev, inc]); };
+  addInc('給与', inp.salary, P.salIT);
+  addInc('事業（営業等）', inp.bizRevenue, P.biz);
+  addInc('不動産', inp.reRevenue, P.re);
+  addInc('配当（総合課税）', inp.dividendSogo, P.divSogo);
+  const miscInc = P.zatsu - P.penInc;
+  addInc('雑（公的年金等）', inp.pension, P.penInc);
+  addInc('雑（業務・その他）', inp.miscRevenue, miscInc);
+  addInc('一時（2分の1にした所得）', inp.tempRevenue, Math.floor(P.temp / 2));
+  const sepRows = [];
+  if (P.shortGain) sepRows.push(['短期譲渡（土地・建物）', P.shortTax]);
+  if (P.longGain) sepRows.push(['長期譲渡（土地・建物）', P.longTax]);
+  if (P.stockOn) sepRows.push(['上場株式等（申告分）', P.stockAfter]);
+  if (P.futNet) sepRows.push(['先物取引・FX', P.futAfter]);
+
+  // 所得控除
+  const sumRows = (pred) => P.personalRows.filter(r => pred(r[0])).reduce((x, r) => [x[0] + r[1], x[1] + r[2]], [0, 0]);
+  const oth = (name) => { const r = P.otherRows.find(x => x[0] === name); return r ? [r[1], r[2]] : [0, 0]; };
+  const dedList = [
+    ['社会保険料控除', oth('社会保険料控除')],
+    ['小規模企業共済等掛金控除', oth('小規模企業共済等掛金控除')],
+    ['生命保険料控除', oth('生命保険料控除')],
+    ['地震保険料控除', oth('地震保険料控除')],
+    ['寡婦・ひとり親控除', sumRows(n => n.startsWith('寡婦') || n.startsWith('ひとり親'))],
+    ['勤労学生・障害者控除', sumRows(n => n.startsWith('勤労学生') || n.startsWith('障害者'))],
+    ['配偶者（特別）控除', sumRows(n => n.startsWith('配偶者'))],
+    ['扶養控除', sumRows(n => n.startsWith('扶養控除'))],
+    ['特定親族特別控除', sumRows(n => n.startsWith('特定親族'))],
+    ['基礎控除', [P.basicIT, P.basicRT]]
+  ];
+  const sub = dedList.reduce((x, r) => [x[0] + r[1][0], x[1] + r[1][1]], [0, 0]);
+  const dedTail = [['雑損控除', oth('雑損控除')], ['医療費控除', oth('医療費控除')], ['寄附金控除（所得税のみ）', [sc.it.donDedIT, '']]];
+
+  // 税金の計算
+  const itx = sc.it;
+  const sepTaxable = itx.tSh + itx.tLg + itx.tSt + itx.tFt;
+  let shin = itx.total - eff.withheld;
+  const settled = s.salaryMode !== 'payslip' || eff.yearEndDone;
+  if (shin > 0 && kakutei && settled) shin = Math.floor(shin / 100) * 100;
+  const result = shin - eff.prepaid;
+
+  // 住民税
+  const rt0 = s0.rt.total, rt1 = sc.rt.total;
+  const rtCr = sc.rt.sides.reduce((x, t) => x + t.donApplied + t.osApplied, 0);
+
+  // 家族
+  const famRows = [];
+  if (s.spouse.has) {
+    const r = P.personalRows.find(x => x[0].startsWith('配偶者'));
+    famRows.push(['配偶者', s.spouse.birth || '—', y(P.spInc), r ? r[0] : '控除なし', r ? r[1] : 0, r ? r[2] : 0]);
+  }
+  P.deps.forEach(d => {
+    const nm = d.label || `家族${d.idx + 1}`;
+    const r = P.personalRows.find(x => x[0].endsWith('：' + nm) && (x[0].startsWith('扶養控除') || x[0].startsWith('特定親族')));
+    famRows.push([nm, d.birth || '—', y(d.inc), r ? r[0].split('：')[0] : (d.age !== null && d.age < 16 ? '16歳未満（控除なし）' : '控除なし'), r ? r[1] : 0, r ? r[2] : 0]);
+  });
+
+  // 給与の内訳
+  const salLines = [];
+  if (s.salaryMode === 'payslip') salLines.push(['給与（給与明細から見込み）', eff.slip.salary, eff.slip.social, eff.slip.tax + (+s.wh.yearEndAdj || 0)]);
+  else salLines.push(['給与（源泉徴収票）', +s.inc.salary || 0, +s.inc.salarySocial || 0, +s.wh.salaryTax || 0]);
+  if (+s.inc.salary2 > 0) salLines.push(['給与（2か所目）', +s.inc.salary2, +s.inc.salary2Social || 0, +s.wh.salary2Tax || 0]);
+  if (+s.wh.otherTax > 0) salLines.push(['報酬などの源泉徴収', '', '', +s.wh.otherTax]);
+
+  const dons = eff.inp.donations.filter(d => +d.amount > 0);
+  const html = `
+  <h1>ふるさと納税・所得税の試算表</h1>
+  <div class="ps-meta"><span>${esc(cur().name)}</span><span>${esc(R.itName)}・${esc(R.rtName)}</span><span>${esc(P.city.name)}</span><span>${kakutei ? '確定申告' : 'ワンストップ特例'}で計算</span><span>作成 ${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日</span></div>
+  <p class="ps-note">この表は「ふるさと納税 控除上限計算」で計算した試算です。確定申告書の第一表・第二表の並びに合わせていますが、税務署に提出する書類ではありません。寄附金控除は寄附済みの額（${y(D)}円）で計算しています。</p>
+  <div class="ps-cols">
+    <div>
+      <section><h2>収入金額等・所得金額等</h2>
+        <table><thead><tr><th>区分</th><th>収入金額等</th><th>所得金額等</th></tr></thead><tbody>
+          ${incRows.map(r => row2(r[0], r[1], r[2])).join('') || row2('（入力なし）', 0, 0)}
+          ${(+s.inc.carryNet || 0) + (+s.inc.carryCasualty || 0) ? row2('繰越損失の控除', '', -((+s.inc.carryNet || 0) + (+s.inc.carryCasualty || 0))) : ''}
+          ${row2('総所得金額', '', P.sogoIT, 'sum')}
+          ${sepRows.map(r => row2(r[0] + '（分離）', '', r[1])).join('')}
+        </tbody></table>
+      </section>
+      <section><h2>所得から差し引かれる金額</h2>
+        <table><thead><tr><th>控除</th><th>所得税</th><th>住民税</th></tr></thead><tbody>
+          ${dedList.filter(r => r[1][0] || r[1][1] || r[0] === '基礎控除').map(r => row2(r[0], r[1][0], r[1][1])).join('')}
+          ${row2('小計', sub[0], sub[1], 'sum')}
+          ${dedTail.filter(r => r[1][0] || r[1][1] || r[0].startsWith('寄附')).map(r => row2(r[0], r[1][0], r[1][1])).join('')}
+          ${row2('合計', itx.dedIT, sc.rt.dedRT, 'sum')}
+        </tbody></table>
+      </section>
+      <section><h2>給与・報酬の内訳</h2>
+        <table><thead><tr><th>種類</th><th>支払金額</th><th>社会保険料</th><th>源泉徴収税額</th></tr></thead><tbody>
+          ${salLines.map(r => `<tr><th>${r[0]}</th><td>${r[1] === '' ? '' : y(r[1])}</td><td>${r[2] === '' ? '' : y(r[2])}</td><td>${y(r[3])}</td></tr>`).join('')}
+          ${+s.ded.socialIns > 0 ? `<tr><th>給与天引き以外の社会保険料</th><td></td><td>${y(+s.ded.socialIns)}</td><td></td></tr>` : ''}
+        </tbody></table>
+      </section>
+    </div>
+    <div>
+      <section><h2>税金の計算（所得税）</h2>
+        <table><tbody>
+          ${row('課税される所得金額', itx.tSo)}
+          ${row('上の金額に対する税額', Math.floor(itx.taxSo))}
+          ${sepTaxable ? row('分離課税の所得に対する税額', Math.floor(itx.taxSep)) : ''}
+          ${itx.divCr ? row('配当控除', -itx.divCr) : ''}
+          ${itx.housingUsed ? row('住宅借入金等特別控除', -itx.housingUsed) : ''}
+          ${row('差引所得税額（基準所得税額）', itx.baseIT)}
+          ${row(esc(R.surtaxName), itx.sur)}
+          ${row('所得税及び復興特別所得税の額', itx.total, 'sum')}
+          ${row(s.salaryMode === 'payslip' ? (eff.yearEndDone ? '源泉徴収税額（給与明細・年末調整後）' : '源泉徴収税額（給与明細・年末調整前）') : '源泉徴収税額', -eff.withheld)}
+          ${row('申告納税額', shin)}
+          ${eff.prepaid ? row('予定納税額', -eff.prepaid) : ''}
+          ${result > 0 ? row('納める税金', result, 'big') : row('還付される税金', -result, 'big')}
+        </tbody></table>
+      </section>
+      <section><h2>翌年度の住民税（所得割）</h2>
+        <table><tbody>
+          ${row('課税総所得金額', sc.rt.rSo)}
+          ${row('所得割（寄附しない場合）', rt0)}
+          ${row('寄附金税額控除など', -rtCr)}
+          ${row('所得割（寄附した場合）', rt1, 'sum')}
+        </tbody></table>
+      </section>
+      <section><h2>ふるさと納税</h2>
+        <table><tbody>
+          ${a.noLimit ? '<tr><th>上限</th><td>—</td></tr>' : row('上限（自己負担2,000円）', a.limit, 'big')}
+          ${a.safe ? row('安全ライン（見込みを除いた上限）', a.safe.limit) : ''}
+          ${row('寄附済み', D)}
+          ${a.noLimit ? '' : row(a.limit - D >= 0 ? '残りの枠' : '上限を超えた額', Math.abs(a.limit - D), 'sum')}
+          ${D ? row('寄附済みの額での自己負担', a.B(D, false)) : ''}
+        </tbody></table>
+        ${dons.length ? `<table style="margin-top:1.5mm"><thead><tr><th>寄附先</th><th>寄附日</th><th>寄附金額</th><th>${kakutei ? '証明書' : '申請'}</th></tr></thead><tbody>${dons.map(d => `<tr><td class="l">${esc(d.name || '（名前なし）')}</td><td>${esc(d.date || '')}</td><td>${y(+d.amount)}</td><td class="l">${kakutei ? (d.receipt ? 'あり' : '') : (d.onestop ? '済' : '')}</td></tr>`).join('')}<tr class="sum"><th colspan="2">合計（${a.orgs}自治体）</th><td>${y(D)}</td><td></td></tr></tbody></table>` : ''}
+      </section>
+
+    </div>
+  </div>
+  ${famRows.length ? `<section><h2>配偶者・扶養家族</h2>
+        <table><thead><tr><th>呼び名</th><th>生年月日</th><th>合計所得</th><th>控除</th><th>所得税</th><th>住民税</th></tr></thead><tbody>
+          ${famRows.map(r => `<tr><td class="l">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td class="l">${esc(r[3])}</td><td>${y(r[4])}</td><td>${y(r[5])}</td></tr>`).join('')}
+        </tbody></table></section>` : ''}
+  <p class="ps-foot">税のルール：${esc(R.label)}（${esc(R.statusText)}、確認日 ${esc(R.verified)}）。端数処理の違いで、実際の申告額と数十円ずれることがあります。</p>`;
+  $('#printSheet').innerHTML = html;
+}
+
 /* ================= 起動 ================= */
 store = loadStore();
 renderProfiles();
+/* 前へ・次へ */
+const STEP_LIST = () => {
+  const wide = window.matchMedia('(min-width: 981px)').matches;
+  const steps = SECTIONS.map(sec => ({ id: 'sec-' + sec.id, no: sec.no, title: sec.title }));
+  if (!wide) steps.push({ id: 'result', no: '結果', title: '計算結果' });
+  steps.push({ id: 'details', no: 'i', title: '計算の中身' });
+  return steps;
+};
+function currentStep() {
+  const steps = STEP_LIST(); let idx = 0;
+  const line = Math.min(160, window.innerHeight * 0.3);
+  steps.forEach((st, i) => { const el = document.getElementById(st.id); if (el && el.getBoundingClientRect().top <= line) idx = i; });
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) idx = steps.length - 1;
+  return { steps, idx };
+}
+function updateNav() {
+  const { steps, idx } = currentStep(), st = steps[idx];
+  $('#navLabel').innerHTML = `<small>${idx + 1}/${steps.length}</small>${/^\d+$/.test(st.no) ? st.no + ' ' : ''}${esc(st.title)}`;
+  $('#navPrev').disabled = idx === 0;
+  $('#navNext').disabled = idx === steps.length - 1;
+}
+function goStep(d) {
+  const { steps, idx } = currentStep();
+  const t = steps[Math.max(0, Math.min(steps.length - 1, idx + d))];
+  const el = document.getElementById(t.id);
+  if (!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => { const f = el.querySelector('input:not([type=hidden]):not([disabled]), select'); if (f && el.id.startsWith('sec-')) f.focus({ preventScroll: true }); updateNav(); }, reduce ? 0 : 450);
+}
+$('#navPrev').addEventListener('click', () => goStep(-1));
+$('#navNext').addEventListener('click', () => goStep(1));
+let navRaf = 0;
+window.addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; updateNav(); }); }, { passive: true });
+window.addEventListener('resize', updateNav);
+$('#undoBtn').addEventListener('click', () => stepHist(-1));
+$('#redoBtn').addEventListener('click', () => stepHist(1));
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); stepHist(-1); }
+  else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); stepHist(1); }
+});
+/* 印刷・PDF */
+function doPrint() {
+  if (inViewer) {
+    inlinePanel(`<div class="toolbar"><span class="small">この画面からは印刷できません。GitHub のページ（36-ts.github.io/036/furusato/）で開いてから押してください。</span><button class="btn small ghost" id="pnOk" type="button">閉じる</button></div>`);
+    $('#pnOk').onclick = () => inlinePanel(''); return;
+  }
+  buildPrintSheet();
+  window.print();
+}
+$('#printBtn').addEventListener('click', doPrint);
+$('#printTop').addEventListener('click', doPrint);
+window.addEventListener('beforeprint', buildPrintSheet);
 renderForm();
 recalc();
+updateNav();
 })();
 </script>
 
